@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Freestyle Football</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;background:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100vw;height:100vh}
+#over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(255,255,255,.94);font-family:sans-serif}
+#over h1{font-size:44px;margin:0 0 12px;color:#000}
+#over p{font-size:24px;margin:0 0 24px;color:#333}
+#over button{font-size:26px;padding:14px 40px;border:4px solid #000;background:#fff;border-radius:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="over">
+  <h1>GAME OVER</h1>
+  <p id="fs">Score: 0</p>
+  <button onclick="restart()">再玩一次</button>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,S;
+function rs(){W=innerWidth;H=innerHeight;c.width=W*devicePixelRatio;c.height=H*devicePixelRatio;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);S=H/1920}
+addEventListener('resize',rs);rs();
+
+let score=0,combo=0,lives=3,over=false;
+
+let playerFootY = H - 240*S;
+let playerFootX = W/2;
+
+let ball={x:0,y:0,vx:0,vy:0,r:38*S,rot:0,vrot:0,tr:[]};
+let pl={kt:0,ks:0};
+
+const FOOT_ZONE = {w:280*S, h:170*S};
+const MULT=[1,1.2,1.5,2,2.5,3,4];
+const G=1600*S;
+const BOUNCE=0.35;
+
+function resetBall(){
+  ball.x=playerFootX + (Math.random()-.5)*100*S;
+  ball.y=-60*S;
+  ball.vx=(Math.random()-.5)*60*S;
+  ball.vy=180*S;
+  ball.rot=0;ball.vrot=0;ball.tr=[];
+}
+function restart(){score=0;combo=0;lives=3;over=false;document.getElementById('over').style.display='none';resetBall()}
+
+function ballAtFoot(){
+  const dx=Math.abs(ball.x-playerFootX);
+  const dy=ball.y-(playerFootY-30*S);
+  return dx < FOOT_ZONE.w/2 && dy > -FOOT_ZONE.h/2 && dy < FOOT_ZONE.h/2;
+}
+
+let st=null,stt=0;
+function start(px,py){st={x:px,y:py};stt=performance.now()/1000}
+function end(px,py){
+  if(!st||over){st=null;return}
+  const dt=performance.now()/1000-stt,dx=px-st.x,dy=py-st.y,d=Math.hypot(dx,dy);
+  let g=null;
+  if(d<50&&dt<.35)g='tap';
+  else if(dt<=.7&&d>=70){
+    const a=Math.atan2(dy,dx);
+    if(a>=-Math.PI/4&&a<Math.PI/4)g='right';
+    else if(a>Math.PI/4&&a<=3*Math.PI/4)g='down';
+    else if(a>=-3*Math.PI/4&&a<-Math.PI/4)g='up';
+    else g='left';
+  } else {st=null;return}
+
+  if(!ballAtFoot()){st=null;return}
+
+  pl.kt=.2;pl.ks=g==='left'?-1:g==='right'?1:0;
+
+  let iy=-1150*S,ix=0,bs=10;
+  if(g==='up'){iy=-1350*S;bs=20}
+  else if(g==='down'){iy=-850*S;bs=15}
+  else if(g==='left'){ix=-350*S;bs=25}
+  else if(g==='right'){ix=350*S;bs=25}
+
+  ball.vx=ix;
+  ball.vy=iy;
+  ball.vrot=(Math.random()-.5)*12;
+
+  combo++;score+=Math.floor(bs*MULT[Math.min(combo,MULT.length-1)]);
+  st=null;
+}
+
+c.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];start(t.clientX,t.clientY)},{passive:false});
+c.addEventListener('touchend',e=>{e.preventDefault();const t=e.changedTouches[0];end(t.clientX,t.clientY)},{passive:false});
+c.addEventListener('mousedown',e=>start(e.clientX,e.clientY));
+c.addEventListener('mouseup',e=>end(e.clientX,e.clientY));
+
+function miss(){
+  if(over)return;
+  combo=0;lives--;
+  if(lives<=0){
+    over=true;
+    document.getElementById('fs').textContent='Score: '+score;
+    document.getElementById('over').style.display='flex';
+  } else {
+    resetBall();
+  }
+}
+
+function upd(dt){
+  if(over)return;
+
+  ball.vy+=G*dt;
+  ball.x+=ball.vx*dt;
+  ball.y+=ball.vy*dt;
+  ball.rot+=ball.vrot*dt;
+
+  if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx)*.5}
+  if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx)*.5}
+
+  if(ballAtFoot() && ball.vy>0) {
+    ball.vy *= 0.99;
+  }
+
+  const groundY = playerFootY + 60*S;
+  if(ball.y + ball.r > groundY && ball.vy > 0){
+    ball.y = groundY - ball.r;
+    ball.vy = -ball.vy * BOUNCE;
+    if(Math.abs(ball.vy) < 120*S){
+      miss();
+      return;
+    }
+  }
+
+  if(ball.y - ball.r > H) miss();
+  if(ball.y > H + 100*S) miss();
+
+  if(pl.kt>0)pl.kt-=dt;
+
+  ball.tr.push({x:ball.x,y:ball.y});
+  if(ball.tr.length>16)ball.tr.shift();
+}
+
+function line(a,b,d,e,w,col='#000'){x.strokeStyle=col;x.lineCap='round';x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke();x.lineWidth=w*.55;x.beginPath();x.moveTo(a+1.5,b-1);x.lineTo(d-1,e+1.5);x.stroke()}
+function circ(cx,cy,r,w){x.strokeStyle='#000';x.lineCap='round';x.lineWidth=w;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.lineWidth=w*.5;x.beginPath();x.arc(cx+1.2,cy-1.2,r*.98,0,7);x.stroke()}
+
+function drawPlayer(){
+  x.save();
+  x.translate(playerFootX, playerFootY);
+  x.scale(S,S);
+
+  const kick=pl.kt>0;
+  const lift=kick?45:0;
+
+  const headY = -420;
+  circ(0, headY, 62, 10);
+  x.fillStyle='#000';x.beginPath();
+  const sp=[[-55,headY-35],[-90,headY-150],[-30,headY-95],[-10,headY-165],[25,headY-90],[70,headY-140],[55,headY-30]];
+  sp.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();
+  line(-25,headY+5,-8,headY+12,7);
+  line(10,headY+8,28,headY+4,7);
+  line(-6,headY+35,10,headY+35,7);
+
+  line(-85,headY+75,-70,headY+280,14);
+  line(85,headY+75,70,headY+280,14);
+  line(-85,headY+75,85,headY+75,12);
+  for(let i=0;i<3;i++){
+    const y=headY+140+i*42;
+    line(-25,y,0,y+8,8);
+    line(8,y+8,32,y,8);
+  }
+
+  line(-85,headY+90,-135,headY+230,13);
+  line(-135,headY+230,-100,headY+295,11);
+  line(85,headY+90,135,headY+230,13);
+  line(135,headY+230,100,headY+295,11);
+
+  const waistY = -140;
+
+  if(kick){
+    const side = pl.ks || 1;
+    line(-70, waistY, -70, 0, 16);
+    line(-70, 0, -100, 10, 14);
+    const footX = side * 120;
+    const footY = -lift;
+    line(70, waistY, side*90, waistY+80, 16);
+    line(side*90, waistY+80, footX, footY, 16);
+    line(footX, footY, footX + side*30, footY+10, 14);
+  } else {
+    line(-70, waistY, -80, 0, 16);
+    line(70, waistY, 80, 0, 16);
+    line(0, waistY, 0, -30, 12);
+    line(-80, 0, -110, 10, 14);
+    line(80, 0, 110, 10, 14);
+  }
+
+  x.restore();
+}
+
+function drawBall(){
+  ball.tr.forEach((p,i)=>{const a=i/ball.tr.length*.25;x.fillStyle='rgba(0,0,0,'+a+')';x.beginPath();x.arc(p.x,p.y,ball.r*(.4+i/ball.tr.length*.6),0,7);x.fill()});
+  x.save();x.translate(ball.x,ball.y);x.rotate(ball.rot);
+  const r=ball.r;
+  x.fillStyle='#fff';x.beginPath();x.roundRect(-r,-r,r*2,r*2,12*S);x.fill();
+  circ(0,0,r,14*S);
+  x.fillStyle='#000';x.fillRect(-r*.45,-r*.35,r*.5,r*.45);
+  x.beginPath();x.arc(r*.3,-r*.1,r*.22,0,7);x.fill();
+  x.beginPath();x.arc(-r*.2,r*.35,r*.18,0,7);x.fill();
+  x.restore();
+}
+
+function drawFootZone(){
+  x.save();
+  const cx=playerFootX,cy=playerFootY-30*S;
+  x.strokeStyle='rgba(0,0,0,0.15)';
+  x.lineWidth=4*S;
+  x.setLineDash([12*S,10*S]);
+  x.beginPath();
+  x.ellipse(cx,cy,FOOT_ZONE.w/2,FOOT_ZONE.h/2,0,0,Math.PI*2);
+  x.stroke();
+  x.setLineDash([]);
+  x.restore();
+}
+
+function drawUI(){
+  x.save();
+  x.fillStyle='#000';x.font='bold '+44*S+'px sans-serif';x.textAlign='left';
+  x.fillText('Score: '+score,40*S,70*S);
+  x.fillText('Combo: '+combo,40*S,130*S);
+  x.fillText('Lives: '+lives,40*S,190*S);
+  x.font=26*S+'px sans-serif';x.fillStyle='#555';
+  x.fillText('等球落到脚边，点按或滑动颠球',40*S,H-40*S);
+  x.restore();
+}
+
+let lt=performance.now();
+function loop(now){
+  const dt=Math.min((now-lt)/1000,.033);lt=now;
+  upd(dt);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  drawFootZone();
+  drawPlayer();
+  drawBall();
+  drawUI();
+  requestAnimationFrame(loop);
+}
+pl.x=W/2;resetBall();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
