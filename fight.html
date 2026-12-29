@@ -25,7 +25,7 @@
 <canvas id="game" width="800" height="450"></canvas>
 <div id="touchUI">
   <button id="btnL">◀</button><button id="btnR">▶</button><button id="btnJ">▲</button>
-  <button id="btnA">斩</button><button id="btnK">扫</button><button id="btnU">绝</button><button id="btnS">盾</button>
+  <button id="btnA">斩</button><button id="btnK">扫</button><button id="btnU">绝</button><button id="btnS">盾</button><button id="btnR2">重开</button>
 </div>
 <p class="tip">← → 移动 &nbsp; ↑ 跳 &nbsp; A 劈砍 &nbsp; S 格挡 &nbsp; K 回旋斩 &nbsp; L 全屏斩（怒气满时） &nbsp; R 重开</p>
 <script>
@@ -50,7 +50,7 @@ function makeFighter(x, facing, name, opt) {
 }
 let player, enemy, over, winner, shake, flashScreen, announce;
 function reset() {
-  player = makeFighter(180, 1, "701 小骑士");
+  player = makeFighter(180, 1, "701 小骑士", { dmg: 14 });
   enemy  = makeFighter(620, -1, "黑带·岩拳", { hp: 120, dmg: 18, spiky: true, boss: true });
   over = false; winner = ""; shake = 0; flashScreen = 0; announce = null;
 }
@@ -63,6 +63,7 @@ addEventListener("keydown", e => {
   if (e.key.toLowerCase() === "r" && over) reset();
 });
 addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+cvs.addEventListener("click", () => { if (over) reset(); });   // 游戏结束点击画面重开
 // 触屏虚拟按键
 function bindHold(id, key) {
   const el = document.getElementById(id);
@@ -76,6 +77,7 @@ function bindHold(id, key) {
 }
 bindHold("btnL", "arrowleft"); bindHold("btnR", "arrowright");
 bindHold("btnJ", "arrowup");   bindHold("btnA", "a"); bindHold("btnK", "k"); bindHold("btnU", "l"); bindHold("btnS", "s");
+document.getElementById("btnR2").addEventListener("click", () => reset());
 
 // ================= 战斗逻辑 =================
 // 通用命中判定：背刺 / 格挡 / 普通命中
@@ -92,8 +94,8 @@ function applyHit(me, opp, dmg, range, knock) {
   } else {
     opp.hp -= dmg; opp.state = "hit"; opp.stateT = 22;
     opp.vx = me.facing * knock; opp.flash = 8;
-    me.mp = Math.min(100, me.mp + 8);            // 打中积攒怒气
-    opp.mp = Math.min(100, opp.mp + 5);          // 挨打也攒怒气
+    me.mp = Math.min(100, me.mp + 14);           // 打中积攒怒气
+    opp.mp = Math.min(100, opp.mp + 8);          // 挨打也攒怒气
   }
   if (opp.hp <= 0) { opp.hp = 0; over = true; winner = me.name; }
   return true;
@@ -108,7 +110,7 @@ function tryCleave(me) {  // K 回旋斩：前后都打
   me.state = "cleave"; me.stateT = 24; me.cooldown = 55;
 }
 function tryUlt(me) {     // L 全屏斩：怒气全满才能放
-  if (me.mp < 100 || busy(me)) return;
+  if (me.mp < 80 || busy(me)) return;
   me.mp = 0; me.state = "ult"; me.stateT = 32; me.cooldown = 60;
 }
 function startCharge(me) {
@@ -119,7 +121,7 @@ function update(f, opp, isPlayer) {
   f.cooldown--; f.flash--;
   if (f.stateT > 0) {
     f.stateT--;
-    if (f.state === "attack" && f.stateT === 12) applyHit(f, opp, f.dmg, 58, 6);
+    if (f.state === "attack" && f.stateT === 12) applyHit(f, opp, f.dmg, 75, 6);
     if (f.state === "smash" && f.stateT === 8) {                          // 🪨 碎岩拳爆发
       const sd = f.phase === 2 ? 32 : 26;
       if (applyHit(f, opp, sd, 85, 10)) shake = 14;
@@ -132,7 +134,11 @@ function update(f, opp, isPlayer) {
       if (applyHit(f, opp, 30, W, 12)) { shake = 18; flashScreen = 8; }
     }
     if (f.state === "charge" && f.stateT === 0) { f.state = "smash"; f.stateT = 14; }
-    if (f.stateT === 0) f.state = "idle";
+    if (f.stateT === 0) {
+      const wasHit = f.state === "hit";
+      f.state = "idle";
+      if (wasHit && f.boss && Math.random() < (f.phase === 2 ? 0.5 : 0.3)) tryPunch(f);  // 受身反击
+    }
   }
   if (!over) {
     if (isPlayer) {
@@ -151,13 +157,17 @@ function update(f, opp, isPlayer) {
       f.facing = dx > 0 ? 1 : -1;
       if (!busy(f) && f.state !== "attack") {
         f.state = "idle"; f.vx = 0;
-        if (adist > 120) f.vx = f.facing * MOVE * (f.phase === 2 ? 1.15 : 0.8);
-        else {
+        if (adist > 120) {
+          f.vx = f.facing * MOVE * (f.phase === 2 ? 1.15 : 0.9);
+          if (f.onGround && adist < 240 && Math.random() < 0.012) {  // 跳步突进
+            f.vy = JUMP * 0.85; f.vx = f.facing * MOVE * 2.1; f.onGround = false;
+          }
+        } else {
           const r = Math.random();
-          if (r < (f.phase === 2 ? 0.055 : 0.03)) tryPunch(f, opp);
-          else if (r < (f.phase === 2 ? 0.08 : 0.045)) startCharge(f);
-          else if (r < (f.phase === 2 ? 0.09 : 0.06)) { f.state = "block"; f.stateT = 28; }
-          else if (r < (f.phase === 2 ? 0.105 : 0.07) && f.onGround) { f.vy = JUMP; f.onGround = false; }
+          if (r < (f.phase === 2 ? 0.06 : 0.04)) tryPunch(f, opp);
+          else if (r < (f.phase === 2 ? 0.09 : 0.05)) startCharge(f);
+          else if (r < (f.phase === 2 ? 0.1 : 0.062)) { f.state = "block"; f.stateT = 28; }
+          else if (r < (f.phase === 2 ? 0.115 : 0.075) && f.onGround) { f.vy = JUMP; f.onGround = false; }
         }
       }
     }
@@ -269,7 +279,7 @@ function loop() {
   drawBar(30, 26, 300, player.hp, player.maxHp, "#e0115f");
   drawBar(W - 330, 26, 300, enemy.hp, enemy.maxHp, enemy.phase === 2 ? "#ff4040" : "#d98e32", true);
   drawBar(30, 48, 300, player.mp, 100, "#4dd0c4");
-  if (player.mp >= 100) {
+  if (player.mp >= 80) {
     ctx.fillStyle = "#4dd0c4"; ctx.font = "bold 13px Menlo";
     ctx.fillText("⚡ 全屏斩就绪！按 L 释放", 340, 59);
   }
@@ -290,7 +300,7 @@ function loop() {
     ctx.font = "bold 44px Menlo"; ctx.textAlign = "center";
     ctx.fillText(winner === player.name ? "🏆 你击败了黑带岩拳！" : "💀 被碎岩拳击倒了…", W/2, H/2 - 10);
     ctx.fillStyle = "#e8eaf0"; ctx.font = "16px Menlo";
-    ctx.fillText("按 R 重新开始", W/2, H/2 + 30);
+    ctx.fillText("按 R 或点击屏幕 重新开始", W/2, H/2 + 30);
     ctx.textAlign = "left";
   }
   requestAnimationFrame(loop);
