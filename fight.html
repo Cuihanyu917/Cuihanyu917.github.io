@@ -21,13 +21,13 @@
 </style>
 </head>
 <body>
-<h1>⚔️ 701 小骑士 · 决战黑带岩拳 🪨</h1>
+<h1>⚔️ 701 小骑士 · 双关决斗场 🔥🪨</h1>
 <canvas id="game" width="800" height="450"></canvas>
 <div id="touchUI">
   <button id="btnL">◀</button><button id="btnR">▶</button><button id="btnJ">▲</button>
   <button id="btnA">斩</button><button id="btnK">扫</button><button id="btnU">绝</button><button id="btnS">盾</button><button id="btnR2">重开</button>
 </div>
-<p class="tip">← → 移动 &nbsp; ↑ 跳 &nbsp; A 劈砍 &nbsp; S 格挡 &nbsp; K 回旋斩 &nbsp; L 全屏斩（怒气满时） &nbsp; R 重开</p>
+<p class="tip">← → 移动 &nbsp; ↑ 跳 &nbsp; A 劈砍 &nbsp; S 格挡 &nbsp; K 回旋斩 &nbsp; L 绝招·斩击波（怒气满时） &nbsp; R 重开</p>
 <script>
 // ================= 基础 =================
 const cvs = document.getElementById("game"), ctx = cvs.getContext("2d");
@@ -36,6 +36,7 @@ const GRAV = 0.6, MOVE = 3.4, JUMP = -12.5;
 
 const img = new Image(); img.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAYAAABcIPRGAAADLklEQVR4nO1ZvWvbQBR/Li2pvRRPAU/pYCjIkBBn8lANIlMgdErG/gEeBaFdMngqBo/5AzyVdC8EggZ3MB2akIANBS+d2mRKs9TJdB3MydLlTnen986J2vzAIJ2eTu/j9z4kAzziP8aP6luG3eMphSI24Ep/up3AylW/hN3vCV4lc3Qrrdjje3+GaOUBAEg2yQJXemepHq9ReJ7DWQS6lRbjdOHKr1z1S1jlPa+ZyhtnBiQ9DjDjvAs4MSDJdQ4qzo9G31JRcJ7EO0t1Us5fXl6nzsmTuFtpsf7LW+m18fgE/TzGGGs0NuK9yCNARRUVxAigGplYEfLK20RmeflF6hzdiaMoQt0fBIGx7MXF7xR9ABbcibEQvQ9QMANE/gMQUGh9/TXq/mr1mbGsLAJk02h9eB4fT1qryjW+njw3hSwCZBSatFalSolrSaNs8SByII/nOZxGYBFwkgOnp19S57s387Xdmzll5mszJerDczh8fm3VB5xUIRFe9z10+HFina8d7r/Lta84A3GgDbDx4Ez+ONdzZN4vFBhjTDZLFSaJVRHITSHbSVQH3UQqq0AA9/BdSAWZQ5JGoSJA7W0VkqO5WBzQEej1DgAAIAzbxu8AZ2ffAQBgbe2VVlZXzYwjoPJ2GLa1SriEVQSyPJz0VKfzQSqzr2hWpvJBEIDvb4Lvb7K9j79gqzaCRmNDem9hyqgK0ghw7uqg8jRGnkd4MJh17EFtfk1WajOTWOQ9T2RX4MrLKKxKcm0V+vyzAQAAW7URRjctoiiKlTRlAMADamRJmJRdjlwG2E6gLmFtQK93AGHYhvH4pETVoZPJ6XlNZuMgrQGuuS/C9gNwpgEmVYdXDLFJiSVTdR1LR7Ik1tV4255hCjID8kYAizt8M01MnsQUX6cxf3yQ/mOYFxgDUBSaTqfS9XK5bCWPgbNOzEcQDlfl+N8cpymw6AaYG57XZEdHX+OfLrFt5XUoPIUKbwBJDtjM73nks1D4CDwacN8gyQHVBysq+SwUPgKFN4CEQtvbb+Jj/kWNUj4LhY9A4Q3I/SbkeU3m+5vSa4PB8Z23LFt5U6BywJa/WL7L8Bcqj0+vEKS+kAAAAABJRU5ErkJggg==";
 const vimg = new Image(); vimg.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAYAAABcIPRGAAAC8klEQVR4nO1ZsW7bMBA9td26BjBStEuHZlCgxVn8EVmMfIGBdCtsQJOWDF08CYjQsYC/IPBidMoHaKkXwRraoYsLFwG0dizYoZVLU6Qo8o5yVOgBQWD5RL53x+ORZ4AePR4fFos71tZcT9qaCMCNMJSANj2tAnkEfH/I+P86YJ1gLcCU6Gx2Y2TfFOQRCMMIsiyDMIwOnt/ff6rYmjpBBmsBJUGRKABAEARG9hiQRkD0pMrD5WcKUVYCVITaHgOAMAIqAtRJK8LDvOz7Q7acjlAExkkKeb625tFqJXaBXkCJcZLCOEmN38GCTMByOoLldNSY1DhJAZs/AADP0CNweHP9ATbXAOfnF1Jy4ySFzebznw/JBcmcTnJgT7LmOYX3AYgj8PXjO9T3NkAL+PLtOwUPa5BGoES02sLlr58Hz1ZPn8P88hX5XOhKTEECU4lr8RiujDp0vhIrc4A/y8tCTH3KtF1GjZN4Nrtht7fv3axVkDukiSilAb/+43huz8wAfHFresyWRkDmjXILjFZbsirKw/ZgZ10HdAXs7PVLI3tbSAXk+dqbTK72n11fCzGwjoDoYbz91oqHUsBicccmkytnu44KfC402Zlqk5gfIFrZecgEJXlVn0i2G0orsdhwCsNo/+cK4s6WZRlkWaZ9ryJAlbBNBqNEEAQQBIF23soSUu1A/GAUl3Edyrl0Iox2odIrcTx3dgTmHQZwKETW4daSUC2pPF97Lu4DujFFx5G1FsVKq6vE5ffY1mLtcZrfdXTLRleoTAtfUygF5Pnai+M5C8Oo0Zq3jQAWtUn8l7T0QiPiWBHo/KUe1VZ5ePghfT4YnBrZY+CkLwRQJasShcX/25XAwpXHRaAEFMXO8/0hY+xfDnoeUyblyckLNhicgmhfFDtrDp1fQr0AExTFjvwE20fg2OgFHBudF0BSiT3P7FBqal8HtABZp/rs7ZrMXofOL6HOC7CujL4/ZKrffaPVtnKgM7VvClQOmDZ8XTSIfwORnFRIqm1W3AAAAABJRU5ErkJggg==";
+const dimg = new Image(); dimg.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAABACAYAAABcIPRGAAAC7UlEQVR4nO2ZsWvbQBTGn0KLxxAoOEPRUOzSWKGBhi6ZDCJD8FZoU3ftEHChFDwof0HAQ6F0aMjQKRCl7dypGDx5SVpwsRPSmgyig0NKQpaUkoI6JKdKp5NP0ruzK7jfZN+dpO+79+7eyQZQKBTS0W8WXFn3nhB9Q5liWaAMYMSKMio0AkSUXxyrTSSpDWCE0ddizAlfA6NGqgF6ZmWkkZbmIln57PzoJ9aT+RRKFQGCYcy7zUYVJcC0bOj1PqfWkfkIKAME07LBtOzE12ARZqDZqEKzUY0tyrRswK4fAMEplK/UodvdjTRhWjbkK3XIV+rCnillDXS7u9x2EbMPAHBNyF2uOPr4EtWfBrSB/re+CB2pERoBwsrbHWb7xtP7wp+FrsQiRGAqsWLcpA6dqPQhpE2j/8aAn2e/jqE8PQWldoerL5YBmWL9kOJ2srYZaB9mhLuN7i3Mua3BMTx4/RwAxJ1haMjxgxZPNESZiDSwtzDnzXp5eirUzytghduFRONpZrYN2H/cC+hhmWCehfziCSdrm5C/+yWRCAyzSwehNvf9nZCuUARo8f6ZOPp6DwAub0zPMA/++J3A8z5M/rn8/uJ3YJTrPHE1fcuLxATdSd+WNROyMC0bZpcO4OHZv3ndf5XzPq+vnoNfPAC1C9Eh8l88s214ZmQsYoDwC74/G6IWcSAC66vn3me/+FK7o2n6ljbqM0trcAqtwWn8bbR26Gi1R/Gcj4LaocN9NnMbLbU72ptbemTxEvEyrrgi8+8D6DcysiPRlZZXiUk/Nh2FvVLyClXSwhcXYQbSRgCLisC4t1SUAbN4wWwv6DeY7X3nJ7O912M2x0LK70IAYbFRprBIMyBLMA36nGMY8+6KOel932ieDS1MScfzUP/QjBtlYNwoA+Mm8wbwZ6HiRaDqmsXhR4Ok43moCDS/X5c6ngfaQE7L8QchxvPIfAqh/qFpfXrH7CsvLocOaEnHxwWVQuXFZanj45D5FPoLoyUdOYdlWrQAAAAASUVORK5CYII=";
 
 // ================= 角色 =================
 function makeFighter(x, facing, name, opt) {
@@ -46,13 +47,15 @@ function makeFighter(x, facing, name, opt) {
            dmg: opt.dmg || 12,
            state: "idle", stateT: 0, cooldown: 0, flash: 0,
            onGround: true,
-           spiky: !!opt.spiky, boss: !!opt.boss, mp: 0, phase: 1 };
+           spiky: !!opt.spiky, boss: !!opt.boss, mp: 0, phase: 1,
+           type: opt.type || "rock", phaseHp: opt.phaseHp || 48 };
 }
-let player, enemy, over, winner, shake, flashScreen, announce;
+let player, enemy, over, winner, shake, flashScreen, announce, waves, sparks, level, fireballs;
 function reset() {
+  level = 1; fireballs = [];
   player = makeFighter(180, 1, "701 小骑士", { dmg: 14 });
-  enemy  = makeFighter(620, -1, "黑带·岩拳", { hp: 120, dmg: 18, spiky: true, boss: true });
-  over = false; winner = ""; shake = 0; flashScreen = 0; announce = null;
+  enemy  = makeFighter(620, -1, "黑带·岩拳", { hp: 120, dmg: 18, spiky: true, boss: true, type: "rock", phaseHp: 48 });
+  over = false; winner = ""; shake = 0; flashScreen = 0; announce = null; waves = []; sparks = [];
 }
 reset();
 
@@ -80,6 +83,21 @@ bindHold("btnJ", "arrowup");   bindHold("btnA", "a"); bindHold("btnK", "k"); bin
 document.getElementById("btnR2").addEventListener("click", () => reset());
 
 // ================= 战斗逻辑 =================
+function checkDeath(opp, killer) {
+  if (opp.hp > 0) return;
+  opp.hp = 0;
+  if (opp === enemy && level === 1) startLevel2();          // 进入第二关
+  else { over = true; winner = killer; }
+}
+function startLevel2() {
+  level = 2; waves = []; fireballs = [];
+  player.hp = player.maxHp; player.x = 180; player.y = FLOOR;
+  player.vx = 0; player.vy = 0; player.mp = Math.min(100, player.mp + 40);
+  enemy = makeFighter(620, -1, "中华炎龙", { hp: 140, boss: true, type: "dragon", phaseHp: 63 });
+  over = false; winner = "";
+  flashScreen = 8; shake = 10;
+  announce = { text: "🔥 第二关 · 中华炎龙！", t: 120 };
+}
 // 通用命中判定：背刺 / 格挡 / 普通命中
 function applyHit(me, opp, dmg, range, knock) {
   const reach = me.x + me.facing * me.w * 0.55;
@@ -87,6 +105,7 @@ function applyHit(me, opp, dmg, range, knock) {
   if (!inRange) return false;
   if (opp.state === "block") {
     opp.hp -= 3; opp.vx = me.facing * 2.5;
+    spawnSparks(opp.x, opp.y - opp.h * 0.55, 5, ["#9696ac", "#c8c8d2"]);
     if (opp.spiky) {                       // 🪨 岩石背刺：格挡时反伤
       me.hp -= 5; me.flash = 6; me.vx = -me.facing * 3;
       if (me.hp <= 0) { me.hp = 0; over = true; winner = opp.name; }
@@ -94,24 +113,206 @@ function applyHit(me, opp, dmg, range, knock) {
   } else {
     opp.hp -= dmg; opp.state = "hit"; opp.stateT = 22;
     opp.vx = me.facing * knock; opp.flash = 8;
+    spawnSparks(opp.x, opp.y - opp.h * 0.5, 12, ["#ffffff", "#e0115f", "#ff8fa3", "#9696ac"]);
     me.mp = Math.min(100, me.mp + 14);           // 打中积攒怒气
     opp.mp = Math.min(100, opp.mp + 8);          // 挨打也攒怒气
   }
-  if (opp.hp <= 0) { opp.hp = 0; over = true; winner = me.name; }
+  checkDeath(opp, me.name);
   return true;
 }
-function busy(f) { return f.state === "hit" || f.state === "charge" || f.state === "smash" || f.state === "cleave" || f.state === "ult"; }
+function busy(f) { return f.state === "hit" || f.state === "charge" || f.state === "smash" || f.state === "cleave" || f.state === "ult" || f.state === "shoot" || f.state === "bite" || f.state === "bluecharge"; }
 function tryPunch(me) {   // A 劈砍
   if (me.cooldown > 0 || busy(me)) return;
-  me.state = "attack"; me.stateT = 18; me.cooldown = me.boss ? (me.phase === 2 ? 30 : 50) : 40;
+  me.state = "attack"; me.stateT = 18; me.cooldown = me.boss ? (me.phase === 2 ? 30 : 50) : 30;
 }
 function tryCleave(me) {  // K 回旋斩：前后都打
   if (me.cooldown > 0 || busy(me)) return;
-  me.state = "cleave"; me.stateT = 24; me.cooldown = 55;
+  me.state = "cleave"; me.stateT = 24; me.cooldown = 120;   // 2 秒 CD
 }
 function tryUlt(me) {     // L 全屏斩：怒气全满才能放
   if (me.mp < 80 || busy(me)) return;
   me.mp = 0; me.state = "ult"; me.stateT = 32; me.cooldown = 60;
+}
+// ---------- 斩击波：贴地缓坡，越来越高 ----------
+function spawnWave(f) {
+  waves.push({ x0: f.x + f.facing * 20, dir: f.facing, dist: 0, hitDone: false, owner: f.name,
+               dmg: 30, maxH: 170, slope: 0.55, color: "ruby", speed: 11 });
+}
+function startBlue(f) {          // 🐉 双拳合并：蓝焰沿地面铺满全 X 轴
+  for (const dir of [1, -1]) {
+    waves.push({ x0: f.x + dir * 20, dir, dist: 0, hitDone: false, owner: f.name,
+                 dmg: 26, maxH: 130, slope: 0.9, color: "blue", speed: 15 });
+  }
+  shake = 12; flashScreen = 6;
+}
+function updateWaves() {
+  for (const w of waves) {
+    w.dist += (w.speed || 11);
+    const front = w.x0 + w.dir * w.dist;
+    const h = Math.min(w.dist * (w.slope || 0.55), w.maxH || 170);
+    // 波峰喷粒子：黑 40% / 灰 40% / 粉 20%
+    if (!w.parts) w.parts = [];
+    if (w.parts.length < 60) {
+      for (let i = 0; i < 2; i++) {
+        const r = Math.random();
+        w.parts.push({
+          x: front - w.dir * Math.random() * 22,
+          y: FLOOR - h - Math.random() * 10,
+          vx: w.dir * (1.5 + Math.random() * 3),
+          vy: -(1 + Math.random() * 3.5),
+          life: 18 + Math.random() * 22,
+          size: Math.random() < 0.5 ? 4 : 6,
+          c: w.color === "blue" ? (r < 0.5 ? "#1f6fff" : "#9fd0ff") : (r < 0.4 ? "#17171f" : r < 0.8 ? "#9696ac" : "#ff8fa3")
+        });
+      }
+    }
+    for (const p of w.parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.life--; }
+    w.parts = w.parts.filter(p => p.life > 0 && p.y < FLOOR + 12);
+    if (!w.hitDone) {
+      const targets = [player, enemy].filter(t => t.name !== w.owner);
+      for (const opp of targets) {
+      const inPath = w.dir > 0 ? (opp.x >= w.x0 - 10 && opp.x <= front)
+                               : (opp.x <= w.x0 + 10 && opp.x >= front);
+      const hAt = Math.min(Math.abs(opp.x - w.x0) * (w.slope || 0.55), w.maxH || 170);
+      if (inPath && opp.y > FLOOR - hAt) {          // 跳得高可以躲过波
+        w.hitDone = true;
+        if (opp.state === "block") {
+          opp.hp -= (w.blockDmg || 8); opp.vx = w.dir * 4; opp.flash = 6;
+          if (opp.spiky) {
+            player.hp -= 5; player.flash = 6;
+            if (player.hp <= 0) { player.hp = 0; over = true; winner = opp.name; }
+          }
+        } else {
+          opp.hp -= (w.dmg || 30); opp.state = "hit"; opp.stateT = 26;
+          opp.vx = w.dir * 7; opp.vy = -9; opp.flash = 8;   // 击飞！
+        }
+        checkDeath(opp, w.owner);
+        spawnSparks(opp.x, opp.y - opp.h * 0.4, 26, ["#ffffff", "#e0115f", "#ff8fa3", "#9696ac", "#17171f"]);
+        shake = 14; flashScreen = 6;
+      }
+      }
+    }
+  }
+  waves = waves.filter(w => {
+    const fx = w.x0 + w.dir * w.dist;
+    return fx > -60 && fx < W + 60;
+  });
+}
+function drawWaves() {
+  const S = 6, snap = v => Math.round(v / S) * S;
+  for (const w of waves) {
+    const front = w.x0 + w.dir * w.dist;
+    const h = Math.min(w.dist * 0.55, 170);
+    const len = Math.abs(front - w.x0);
+    const cols = Math.max(1, Math.floor(len / S));
+    for (let c = 0; c <= cols; c++) {
+      const t = c / cols;
+      const gx = snap(w.x0 + (front - w.x0) * t);
+      let ch = h * t;
+      if (c % 2 === 1) ch += 14 * (0.4 + 0.6 * t);
+      const top = snap(FLOOR - ch);
+      if (w.color === "blue") {
+        ctx.fillStyle = "#123a8a";
+        ctx.fillRect(gx, FLOOR - 12, S, 12);
+        ctx.fillStyle = "#2f7dff";
+        ctx.fillRect(gx, top, S, FLOOR - 12 - top);
+        ctx.fillStyle = "#0a1030";
+      } else {
+        ctx.fillStyle = "#8a0a3a";
+        ctx.fillRect(gx, FLOOR - 12, S, 12);
+        ctx.fillStyle = "#e0115f";
+        ctx.fillRect(gx, top, S, FLOOR - 12 - top);
+        ctx.fillStyle = "#17171f";
+      }
+      ctx.fillRect(gx, top, S, S);
+    }
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    for (let i = 0; i < 5; i++) {
+      const t = Math.random();
+      ctx.fillRect(snap(w.x0 + (front - w.x0) * t), snap(FLOOR - h * t * 0.8) + S, S, S);
+    }
+    ctx.fillStyle = "rgba(200,200,210,.6)";
+    for (let i = 0; i < 3; i++) {
+      const t = Math.random();
+      ctx.fillRect(snap(w.x0 + (front - w.x0) * t),
+                   snap(FLOOR - h * t * 0.7) - S, S * 3, S);
+    }
+    // 闪电状白色高光（随机闪烁）
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      const t = Math.random();
+      const bx = snap(w.x0 + (front - w.x0) * t);
+      const by = snap(FLOOR - h * t) - S;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + w.dir * S, by + S);
+      ctx.lineTo(bx, by + S * 2);
+      ctx.lineTo(bx + w.dir * S, by + S * 3);
+      ctx.stroke();
+    }
+    // 黑/灰像素粒子：沿波峰散射、带重力下落、渐隐
+    for (const p of (w.parts || [])) {
+      ctx.globalAlpha = Math.min(1, p.life / 10);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(Math.round(p.x / 4) * 4, Math.round(p.y / 4) * 4, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+// ---------- 像素火花 ----------
+function spawnSparks(x, y, n, colors) {
+  for (let i = 0; i < n && sparks.length < 140; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 3.5;
+    sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5,
+                  life: 14 + Math.random() * 18,
+                  size: Math.random() < 0.6 ? 4 : 6,
+                  c: colors[(Math.random() * colors.length) | 0] });
+  }
+}
+function updateSparks() {
+  for (const s of sparks) { s.x += s.vx; s.y += s.vy; s.vy += 0.25; s.life--; }
+  sparks = sparks.filter(s => s.life > 0 && s.y < FLOOR + 12);
+}
+function drawSparks() {
+  for (const s of sparks) {
+    ctx.globalAlpha = Math.min(1, s.life / 8);
+    ctx.fillStyle = s.c;
+    ctx.fillRect(Math.round(s.x / 4) * 4, Math.round(s.y / 4) * 4, s.size, s.size);
+  }
+  ctx.globalAlpha = 1;
+}
+// ---------- 🐉 龙首火球 ----------
+function updateFireballs() {
+  for (const fb of fireballs) {
+    fb.x += fb.vx;
+    fb.flick = (fb.flick || 0) + 1;
+    const p = player;
+    if (!fb.dead && Math.abs(fb.x - p.x) < 28 && fb.y > p.y - p.h && fb.y < p.y + 8) {
+      fb.dead = true;
+      if (p.state === "block") {
+        p.hp -= 4; p.vx = fb.dir * 2;
+        spawnSparks(p.x, fb.y, 6, ["#ffaa28", "#ffe25a"]);
+      } else {
+        p.hp -= 14; p.state = "hit"; p.stateT = 18;
+        p.vx = fb.dir * 5; p.flash = 7;
+        spawnSparks(p.x, fb.y, 12, ["#ffaa28", "#ffe25a", "#e0115f"]);
+      }
+      if (p.hp <= 0) { p.hp = 0; over = true; winner = enemy.name; }
+    }
+    if (fb.x < -30 || fb.x > W + 30) fb.dead = true;
+  }
+  fireballs = fireballs.filter(fb => !fb.dead);
+}
+function drawFireballs() {
+  for (const fb of fireballs) {
+    const s = 4, fx = Math.round(fb.x / s) * s, fy = Math.round(fb.y / s) * s;
+    const gg = 2 + ((fb.flick >> 2) % 2) * 2;          // 大小闪烁
+    ctx.fillStyle = "#d63a2f"; ctx.fillRect(fx - 6, fy - 6, 12, 12);
+    ctx.fillStyle = "#ffaa28"; ctx.fillRect(fx - 4 - gg/2, fy - 4 - gg/2, 8 + gg, 8 + gg);
+    ctx.fillStyle = "#ffe25a"; ctx.fillRect(fx - 2, fy - 2, 4, 4);
+    ctx.fillStyle = "rgba(255,170,40,.7)";            // 尾焰
+    ctx.fillRect(fx - fb.dir * 12, fy - 2, 6, 4);
+  }
 }
 function startCharge(me) {
   me.state = "charge"; me.stateT = me.phase === 2 ? 24 : 35; me.cooldown = me.phase === 2 ? 70 : 90;                  // 🪨 碎岩拳蓄力
@@ -127,12 +328,20 @@ function update(f, opp, isPlayer) {
       if (applyHit(f, opp, sd, 85, 10)) shake = 14;
     }
     if (f.state === "cleave" && f.stateT === 12) {                        // K 回旋斩：两侧判定
-      applyHit(f, opp, 12, 70, 8);
-      f.facing = -f.facing; applyHit(f, opp, 12, 70, 8); f.facing = -f.facing;
+      applyHit(f, opp, 12, 110, 8);
+      f.facing = -f.facing; applyHit(f, opp, 12, 110, 8); f.facing = -f.facing;
     }
-    if (f.state === "ult" && f.stateT === 18) {                           // L 全屏斩：贯穿X轴
-      if (applyHit(f, opp, 30, W, 12)) { shake = 18; flashScreen = 8; }
+    if (f.state === "ult" && f.stateT === 18) spawnWave(f);               // L 绝招：地面斩击波
+    if (f.state === "shoot" && f.stateT === 12) {                         // 🐉 龙首吐火
+      fireballs.push({ x: f.x + f.facing * 40, y: f.y - f.h * 0.55,
+                       vx: f.facing * 6.5, dir: f.facing, dead: false });
+      spawnSparks(f.x + f.facing * 40, f.y - f.h * 0.55, 6, ["#ffaa28", "#ffe25a"]);
     }
+    if (f.state === "bite" && (f.stateT === 10 || f.stateT === 4)) {      // 🐉 龙牙啃咬（两段）
+      applyHit(f, opp, 9, 80, 5);
+      spawnSparks(f.x + f.facing * 40, f.y - f.h * 0.4, 8, ["#ffaa28", "#ffe25a", "#d63a2f"]);
+    }
+    if (f.state === "bluecharge" && f.stateT === 0) startBlue(f);         // 🐉 蓝焰爆发
     if (f.state === "charge" && f.stateT === 0) { f.state = "smash"; f.stateT = 14; }
     if (f.stateT === 0) {
       const wasHit = f.state === "hit";
@@ -157,7 +366,22 @@ function update(f, opp, isPlayer) {
       f.facing = dx > 0 ? 1 : -1;
       if (!busy(f) && f.state !== "attack") {
         f.state = "idle"; f.vx = 0;
-        if (adist > 120) {
+        if (f.type === "dragon") {
+          const p2 = f.phase === 2;
+          if (adist < 100) {                                   // 近身：啃咬或后撤
+            const r = Math.random();
+            if (r < (p2 ? 0.07 : 0.05)) { f.state = "bite"; f.stateT = 20; f.cooldown = p2 ? 45 : 60; }
+            else if (r < (p2 ? 0.1 : 0.08)) f.vx = -f.facing * MOVE * 0.9;
+            else if (r < 0.12 && f.onGround) { f.vy = JUMP; f.onGround = false; }
+          } else if (adist < 430 && f.cooldown <= 0) {         // 中远：吐火 / 蓝焰
+            const r = Math.random();
+            if (r < (p2 ? 0.055 : 0.04)) { f.state = "shoot"; f.stateT = 22; f.cooldown = p2 ? 50 : 75; }
+            else if (p2 && r < 0.07) { f.state = "bluecharge"; f.stateT = 32; f.cooldown = 120; }
+            else f.vx = f.facing * MOVE * (adist > 260 ? 0.95 : 0.35);
+          } else {
+            f.vx = f.facing * MOVE * 0.95;
+          }
+        } else if (adist > 120) {
           f.vx = f.facing * MOVE * (f.phase === 2 ? 1.15 : 0.9);
           if (f.onGround && adist < 240 && Math.random() < 0.012) {  // 跳步突进
             f.vy = JUMP * 0.85; f.vx = f.facing * MOVE * 2.1; f.onGround = false;
@@ -215,12 +439,21 @@ function drawFighter(f, sprite) {
     const a = (24 - f.stateT) / 24 * Math.PI * 2;
     ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(0, -f.h * 0.5);
-    ctx.lineTo(Math.cos(a) * 42, -f.h * 0.5 + Math.sin(a) * 42); ctx.stroke();
+    ctx.lineTo(Math.cos(a) * 60, -f.h * 0.5 + Math.sin(a) * 60); ctx.stroke();
   }
   ctx.restore();
   if (f.flash > 0) {
     ctx.fillStyle = `rgba(224,17,95,${f.flash / 8 * 0.5})`;
     ctx.fillRect(f.x - f.w/2, f.y - f.h, f.w, f.h);
+  }
+  // 蓝焰蓄力警告
+  if (f.state === "bluecharge") {
+    ctx.fillStyle = "rgba(90,170,255,.95)";
+    ctx.font = "bold 15px Menlo"; ctx.textAlign = "center";
+    ctx.fillText("⚠ 蓝焰爆发！跳跃躲避", f.x, f.y - f.h - 14);
+    ctx.strokeStyle = `rgba(90,170,255,${0.4 + 0.2 * Math.sin(Date.now() / 70)})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(f.x, f.y - f.h/2, 40 + (32 - f.stateT), 0, Math.PI*2); ctx.stroke();
+    ctx.textAlign = "left";
   }
   // 碎岩拳蓄力警告
   if (f.state === "charge") {
@@ -246,13 +479,16 @@ function loop() {
   g.addColorStop(0, "#141625"); g.addColorStop(1, "#0f1117");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-  if (enemy.boss && enemy.phase === 1 && enemy.hp > 0 && enemy.hp <= 48) {
+  if (enemy.boss && enemy.phase === 1 && enemy.hp > 0 && enemy.hp <= enemy.phaseHp) {
     enemy.phase = 2; enemy.dmg = 22;
     shake = 14; flashScreen = 8;
-    announce = { text: "💢 黑带岩拳暴走了！", t: 100 };
+    announce = { text: enemy.type === "dragon" ? "💢 炎龙觉醒·蓝焰升腾！" : "💢 黑带岩拳暴走了！", t: 100 };
   }
   update(player, enemy, true);
   update(enemy, player, false);
+  updateWaves();
+  updateFireballs();
+  updateSparks();
 
   ctx.save();
   if (shake > 0) {
@@ -263,13 +499,12 @@ function loop() {
   ctx.strokeStyle = "rgba(224,17,95,.35)"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, FLOOR); ctx.lineTo(W, FLOOR); ctx.stroke();
 
-  if (vimg.complete) drawFighter(enemy, vimg);
+  const espr = enemy.type === "dragon" ? dimg : vimg;
+  if (espr.complete) drawFighter(enemy, espr);
   if (img.complete) drawFighter(player, img);
-  if (player.state === "ult") {               // 全屏斩光带
-    const by = player.y - player.h * 0.62;
-    ctx.fillStyle = "rgba(224,17,95,.45)"; ctx.fillRect(0, by, W, 30);
-    ctx.fillStyle = "rgba(255,255,255,.8)";  ctx.fillRect(0, by + 11, W, 8);
-  }
+  drawWaves();
+  drawFireballs();
+  drawSparks();
   ctx.restore();
   if (flashScreen > 0) {
     ctx.fillStyle = `rgba(255,255,255,${flashScreen / 8 * 0.55})`;
@@ -281,7 +516,7 @@ function loop() {
   drawBar(30, 48, 300, player.mp, 100, "#4dd0c4");
   if (player.mp >= 80) {
     ctx.fillStyle = "#4dd0c4"; ctx.font = "bold 13px Menlo";
-    ctx.fillText("⚡ 全屏斩就绪！按 L 释放", 340, 59);
+    ctx.fillText("⚡ 斩击波就绪！按 L 释放", 340, 59);
   }
   ctx.fillStyle = "#e8eaf0"; ctx.font = "12px Menlo";
   ctx.fillText("701 小骑士", 30, 20);
@@ -298,7 +533,7 @@ function loop() {
     ctx.fillStyle = "rgba(15,17,23,.72)"; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = winner === player.name ? "#e0115f" : "#d98e32";
     ctx.font = "bold 44px Menlo"; ctx.textAlign = "center";
-    ctx.fillText(winner === player.name ? "🏆 你击败了黑带岩拳！" : "💀 被碎岩拳击倒了…", W/2, H/2 - 10);
+    ctx.fillText(winner === player.name ? "🏆 通关！岩拳与炎龙均被击败！" : "💀 倒在了决斗场…", W/2, H/2 - 10);
     ctx.fillStyle = "#e8eaf0"; ctx.font = "16px Menlo";
     ctx.fillText("按 R 或点击屏幕 重新开始", W/2, H/2 + 30);
     ctx.textAlign = "left";
